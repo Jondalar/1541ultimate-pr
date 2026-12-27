@@ -45,12 +45,12 @@ entries() {
         case $(git show -s --format='%P|%s' "$commit") in
             *' '*'|Merge branch '* | *' '*'|Merge remote-tracking branch '*)
                 entries --first-parent "$commit^1..$commit^2" ;;
-            *) git show -s --format='%s%x09%b%x1e' "$commit" ;;
+            *) git show -s --format='%H%x09%s%x09%b%x1e' "$commit" ;;
         esac
     done
 }
 
-# Prefer PR titles where GitHub recorded one. List every change,
+# Prefer PR titles where GitHub recorded one, else link the commit. List every change,
 # sorted by title so that entries with the same area prefix stay together. Show @names as text to avoid notifying people on each release.
 list() {
     local link=$1
@@ -58,12 +58,13 @@ list() {
     entries "$@" | tr -d '\r' |
         awk -v RS='\036' -F'\t' -v link="$link" '
             NF {
-                title = $1
-                sub(/^\n+/, "", title)
+                hash = $1
+                sub(/^\n+/, "", hash)
+                title = $2
                 pr = ""
                 if (match(title, /^Merge pull request #[0-9]+/)) {
                     pr = substr(title, 21, RLENGTH - 20)
-                    split($2, body, "\n")
+                    split($3, body, "\n")
                     if (body[1] != "") title = body[1]
                 } else if (match(title, / \(#[0-9]+\)$/)) {
                     pr = substr(title, RSTART + 3, RLENGTH - 4)
@@ -71,6 +72,7 @@ list() {
                 }
                 if (title == "" || seen[title, pr]++) next
                 if (pr != "") title = title " ([PR " pr "](" link "/pull/" pr "))"
+                else title = title " ([" substr(hash, 1, 7) "](" link "/commit/" hash "))"
                 print "- " title
             }' |
         LC_ALL=C sort -f |

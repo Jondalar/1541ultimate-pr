@@ -66,6 +66,11 @@ lacks "Work in a pull request"
 has "- Add the instruction cache"
 has "- Add the data cache"
 lacks "Merge branch"
+# A change without a PR links to its commit instead.
+hash=$(git log -1 --format=%H --grep='Add the data cache')
+has "- Add the data cache ([${hash:0:7}](https://github.com/GideonZ/1541ultimate/commit/$hash))"
+hash=$(git log -1 --format=%H --grep='Make the lights brighter')
+has "- Make the lights brighter ([${hash:0:7}](https://github.com/owner/ecru/commit/$hash))"
 [ "$(sed -n '/^\*\*1541ultimate/,/^\*\*Ecru/{/^- /p}' <<<"$notes" | cut -c3-9)" = \
     "$(printf '%s\n' 'Add the' 'Add the' 'Fix the' 'Keep th')" ] || fail "not sorted by title"
 lacks "Old upstream change"
