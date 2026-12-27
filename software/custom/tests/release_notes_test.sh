@@ -42,6 +42,11 @@ change software/d.cc direct "Keep the recorder display working (#13)"
 change README.txt docs "Clarify upstream documentation"
 change software/api/host/tests/probe.cc test "Extend upstream host tests"
 change target/fpga/u2plus_ecp5/u2p_ecp5.fdc clocks "Fix U2+L FPGA timing constraints"
+git checkout --quiet -b local
+change software/e.cc one "Add the instruction cache"
+change software/e.cc two "Add the data cache"
+git checkout --quiet master
+git -c user.name=t -c user.email=t@example.invalid merge --quiet --no-ff local -m "Merge branch 'local'"
 up=$(git rev-parse HEAD)
 
 git checkout --quiet ecru
@@ -58,6 +63,9 @@ has "**1541ultimate**"
 has "- Keep the recorder display working ([PR 13](https://github.com/GideonZ/1541ultimate/pull/13))"
 has "- Fix the drive (GideonZ/1541ultimate#7), thanks \`@bob\` ([PR 12](https://github.com/GideonZ/1541ultimate/pull/12))"
 lacks "Work in a pull request"
+has "- Add the instruction cache"
+has "- Add the data cache"
+lacks "Merge branch"
 lacks "Old upstream change"
 lacks "Clarify upstream documentation"
 lacks "Extend upstream host tests"
@@ -96,8 +104,9 @@ for n in {1..8}; do
     change software/custom/lights.h "$n" "Follow-up $n"
 done
 notes=$(bash "$script" HEAD "$up" fp '' <(printf -- '- Built commit: %s\n- 1541ultimate source: GideonZ/1541ultimate@%s\n' "$built" "$up"))
-has "Follow-up 8"
-lacks "Follow-up 2"
-has "2 more in the full comparison."
+for n in {1..8}; do
+    has "- Follow-up $n"
+done
+lacks "more in the full comparison"
 
 echo "release_notes_test: OK"

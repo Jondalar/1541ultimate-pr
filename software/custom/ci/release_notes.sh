@@ -37,13 +37,25 @@ firmware_paths=(
 
 known() { [ -n "$1" ] && git merge-base --is-ancestor "$1" "$2" 2>/dev/null; }
 
-# Prefer PR titles where GitHub recorded one. Cap each list and link to the full
-# comparison below. Show @names as text to avoid notifying people on each release.
+# One record per change. A plain branch merge says nothing about its content, so
+# it is replaced by the changes of the merged branch.
+entries() {
+    local commit
+    git rev-list "$@" -- "${firmware_paths[@]}" | while read -r commit; do
+        case $(git show -s --format='%P|%s' "$commit") in
+            *' '*'|Merge branch '* | *' '*'|Merge remote-tracking branch '*)
+                entries --first-parent "$commit^1..$commit^2" ;;
+            *) git show -s --format='%s%x09%b%x1e' "$commit" ;;
+        esac
+    done
+}
+
+# Prefer PR titles where GitHub recorded one. List every change. Show @names as text to avoid notifying people on each release.
 list() {
     local link=$1
     shift
-    git log --format='%s%x09%b%x1e' "$@" -- "${firmware_paths[@]}" | tr -d '\r' |
-        awk -v RS='\036' -F'\t' -v max=6 -v link="$link" '
+    entries "$@" | tr -d '\r' |
+        awk -v RS='\036' -F'\t' -v link="$link" '
             NF {
                 title = $1
                 sub(/^\n+/, "", title)
@@ -58,9 +70,8 @@ list() {
                 }
                 if (title == "" || seen[title, pr]++) next
                 if (pr != "") title = title " ([PR " pr "](" link "/pull/" pr "))"
-                if (++count <= max) print "- " title
-            }
-            END { if (count > max) print "- " count - max " more in the full comparison." }' |
+                print "- " title
+            }' |
         sed -E 's/(^|[^A-Za-z0-9`])@([A-Za-z0-9-]+)/\1`@\2`/g'
 }
 
