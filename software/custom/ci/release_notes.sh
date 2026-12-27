@@ -50,7 +50,8 @@ entries() {
     done
 }
 
-# Prefer PR titles where GitHub recorded one. List every change. Show @names as text to avoid notifying people on each release.
+# Prefer PR titles where GitHub recorded one. List every change,
+# sorted by title so that entries with the same area prefix stay together. Show @names as text to avoid notifying people on each release.
 list() {
     local link=$1
     shift
@@ -72,6 +73,7 @@ list() {
                 if (pr != "") title = title " ([PR " pr "](" link "/pull/" pr "))"
                 print "- " title
             }' |
+        LC_ALL=C sort -f |
         sed -E 's/(^|[^A-Za-z0-9`])@([A-Za-z0-9-]+)/\1`@\2`/g'
 }
 

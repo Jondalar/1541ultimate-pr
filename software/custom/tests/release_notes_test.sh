@@ -66,6 +66,8 @@ lacks "Work in a pull request"
 has "- Add the instruction cache"
 has "- Add the data cache"
 lacks "Merge branch"
+[ "$(sed -n '/^\*\*1541ultimate/,/^\*\*Ecru/{/^- /p}' <<<"$notes" | cut -c3-9)" = \
+    "$(printf '%s\n' 'Add the' 'Add the' 'Fix the' 'Keep th')" ] || fail "not sorted by title"
 lacks "Old upstream change"
 lacks "Clarify upstream documentation"
 lacks "Extend upstream host tests"
